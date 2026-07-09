@@ -2,7 +2,6 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import urlretrieve
 
-
 DATASET_URL = (
     "https://archive.ics.uci.edu/ml/machine-learning-databases/"
     "heart-disease/processed.cleveland.data"

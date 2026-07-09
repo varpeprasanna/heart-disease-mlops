@@ -1,6 +1,5 @@
 import pandas as pd
 import pytest
-
 from sklearn.utils.validation import assert_all_finite
 
 from src.config import (

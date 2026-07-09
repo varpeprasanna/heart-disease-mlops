@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 import pandas as pd
-
 from sklearn.model_selection import (
     GridSearchCV,
     RandomizedSearchCV,

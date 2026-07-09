@@ -6,7 +6,6 @@ from typing import Any
 
 import joblib
 import pandas as pd
-
 from fastapi import FastAPI, HTTPException
 
 from src.api.schemas import (
@@ -16,7 +15,6 @@ from src.api.schemas import (
 )
 from src.config import PRODUCTION_MODEL_PATH
 from src.monitoring.metrics import prediction_metrics
-
 
 MODEL_NAME = "heart-disease-classifier"
 MODEL: Any | None = None

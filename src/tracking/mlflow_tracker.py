@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 import mlflow
 import mlflow.sklearn
 import pandas as pd
-
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
     RocCurveDisplay,

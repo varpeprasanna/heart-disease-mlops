@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 PROCESSED_DATA_DIR = Path("data/processed")
 PROCESSED_DATA_PATH = (
     PROCESSED_DATA_DIR / "heart_disease_processed.csv"

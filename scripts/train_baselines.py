@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 from src.config import PROCESSED_DATA_PATH
@@ -116,6 +118,25 @@ def main() -> None:
         )
     )
 
+    output_dir = Path("reports") / "ci"
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    output_path = (
+        output_dir / "baseline_model_metrics.csv"
+    )
+
+    comparison_df.to_csv(
+        output_path,
+        index=False,
+    )
+
+    print(
+        f"\nTraining metrics saved to: "
+        f"{output_path}"
+    )
 
 if __name__ == "__main__":
     main()

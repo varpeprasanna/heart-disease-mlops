@@ -10,8 +10,8 @@ on:
       - main
 
 jobs:
-  test:
-    name: Run Test Suite
+  quality:
+    name: Code Quality
     runs-on: ubuntu-latest
 
     steps:
@@ -24,7 +24,34 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install dependencies
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run Ruff linting
+        run: |
+          python -m ruff check src scripts tests
+
+
+  test:
+    name: Run Test Suite
+    runs-on: ubuntu-latest
+
+    needs:
+      - quality
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install development dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
@@ -33,13 +60,64 @@ jobs:
         run: |
           python -m pytest tests/ -v
 
+      - name: Upload pytest cache on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-failure-cache
+          path: .pytest_cache/
+          if-no-files-found: ignore
+          retention-days: 7
+
+
+  train:
+    name: Validate Model Training
+    runs-on: ubuntu-latest
+
+    needs:
+      - test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run baseline model training
+        run: |
+          python -m scripts.train_baselines
+
+      - name: Verify training artifact
+        shell: bash
+        run: |
+          test -f reports/ci/baseline_model_metrics.csv
+          echo "Training artifact verified."
+          cat reports/ci/baseline_model_metrics.csv
+
+      - name: Upload training metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-training-metrics
+          path: reports/ci/baseline_model_metrics.csv
+          if-no-files-found: error
+          retention-days: 30
+
 
   docker:
     name: Build and Verify Docker Image
     runs-on: ubuntu-latest
 
     needs:
-      - test
+      - train
 
     steps:
       - name: Checkout repository
@@ -105,10 +183,22 @@ jobs:
             --show-error \
             http://127.0.0.1:8000/metrics
 
-      - name: Show container logs
+      - name: Capture container logs
         if: always()
         run: |
-          docker logs heart-disease-api-ci
+          mkdir -p ci-artifacts
+          docker logs heart-disease-api-ci \
+            > ci-artifacts/container.log \
+            2>&1
+
+      - name: Upload container logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-validation-logs
+          path: ci-artifacts/container.log
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Stop container
         if: always()

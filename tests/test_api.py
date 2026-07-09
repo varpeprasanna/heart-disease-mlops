@@ -1,9 +1,7 @@
 import pytest
-
 from fastapi.testclient import TestClient
 
 from src.api.app import app
-
 
 VALID_PATIENT = {
     "age": 63,
