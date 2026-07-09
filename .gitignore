@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter cache
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets
+.env
+.env.*
+*.key
+
+# MLflow local tracking
+mlflow.db
+mlruns/
+
+# Generated experiment artifacts
+reports/experiment_artifacts/
+
+# OS files
+.DS_Store
+Thumbs.db

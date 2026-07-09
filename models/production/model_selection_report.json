@@ -1,0 +1,13 @@
+{
+    "run_id": "9f0f4e66568f40eea56fe3b729174baa",
+    "run_name": "logistic_regression",
+    "test_accuracy": 0.8852459016393442,
+    "test_precision": 0.8387096774193549,
+    "test_recall": 0.9285714285714286,
+    "test_f1": 0.8813559322033898,
+    "test_roc_auc": 0.9664502164502166,
+    "cv_roc_auc_mean": 0.9024931590148981,
+    "registered_model_name": "heart-disease-classifier",
+    "registered_version": 1,
+    "production_model_path": "E:\\BITS Sem 3\\MLOPS\\Assignment\\heart_dsease\\models\\production\\heart_disease_pipeline.joblib"
+}
