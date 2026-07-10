@@ -1,44 +1,137 @@
-# Python
+# ============================================================
+# Heart Disease MLOps Project - Git Ignore
+# ============================================================
+
+
+# ------------------------------------------------------------
+# Python bytecode and caches
+# ------------------------------------------------------------
 __pycache__/
 *.py[cod]
+*$py.class
 *.pyo
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
+.cache/
 
+
+# ------------------------------------------------------------
 # Virtual environments
+# ------------------------------------------------------------
 .venv/
 venv/
 env/
+ENV/
 
-# Jupyter cache
+
+# ------------------------------------------------------------
+# Testing and coverage
+# ------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+junit.xml
+
+
+# ------------------------------------------------------------
+# Ruff / MyPy / type checking
+# ------------------------------------------------------------
+.ruff_cache/
+.mypy_cache/
+.pytype/
+
+
+# ------------------------------------------------------------
+# Jupyter Notebook cache
+# ------------------------------------------------------------
 .ipynb_checkpoints/
 
-# IDE
+
+# ------------------------------------------------------------
+# IDE and editor files
+# ------------------------------------------------------------
 .vscode/
 .idea/
 
-# Secrets
+*.swp
+*.swo
+*~
+
+
+# ------------------------------------------------------------
+# Secrets and local environment configuration
+# ------------------------------------------------------------
 .env
 .env.*
-*.key
+!.env.example
 
-# MLflow local tracking
+*.key
+*.pem
+
+secrets/
+credentials/
+
+
+# ------------------------------------------------------------
+# MLflow local tracking state
+#
+# Do not commit:
+# - local SQLite database
+# - local MLflow run store
+#
+# Experiment evidence should be preserved through:
+# - screenshots
+# - reports
+# - README documentation
+# ------------------------------------------------------------
 mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+
 mlruns/
 
+
+# ------------------------------------------------------------
 # Generated experiment artifacts
+#
+# These are duplicated by MLflow and can be regenerated.
+# Final EDA/report figures are NOT ignored.
+# ------------------------------------------------------------
 reports/experiment_artifacts/
 
-# OS files
-.DS_Store
-Thumbs.db
 
-# -------------------------
-# Model Artifacts
-# -------------------------
+# ------------------------------------------------------------
+# Data policy
+#
+# IMPORTANT FOR THIS ASSIGNMENT:
+# Keep the final required datasets in Git.
+#
+# The following files should remain tracked:
+# - data/raw/heart_disease_cleveland.csv
+# - data/processed/heart_disease_processed.csv
+#
+# Only temporary/intermediate data is ignored.
+# ------------------------------------------------------------
+data/interim/
+data/temp/
+data/tmp/
+
+# Ignore accidental extra datasets while explicitly preserving
+# the required assignment datasets.
+data/raw/*
+!data/raw/heart_disease_cleveland.csv
+
+data/processed/*
+!data/processed/heart_disease_processed.csv
+
+
+# ------------------------------------------------------------
+# Model artifacts
+#
+# Ignore general experimental model files, but explicitly keep
+# the selected production model required by the API and Docker.
+# ------------------------------------------------------------
 *.joblib
 *.pkl
 *.pickle
@@ -46,46 +139,81 @@ Thumbs.db
 *.pt
 *.pth
 
-# -------------------------
-# Data
-# -------------------------
-data/raw/
-data/interim/
-data/processed/
-*.csv
-!requirements*.csv
+!models/
+!models/production/
+!models/production/heart_disease_pipeline.joblib
 
-# -------------------------
-# Docker
-# -------------------------
-*.tar
-*.tar.gz
 
-# -------------------------
+# ------------------------------------------------------------
+# Production model selection evidence
+#
+# JSON reports are generally allowed, so the production
+# selection report remains tracked automatically:
+#
+# models/production/model_selection_report.json
+# ------------------------------------------------------------
+
+
+# ------------------------------------------------------------
 # Logs
-# -------------------------
+# ------------------------------------------------------------
 logs/
 *.log
 
-# -------------------------
-# Ruff / MyPy / Type checking
-# -------------------------
-.ruff_cache/
-.mypy_cache/
 
-# -------------------------
-# Python caches
-# -------------------------
-.cache/
+# ------------------------------------------------------------
+# Docker-generated archives
+# ------------------------------------------------------------
+*.tar
+*.tar.gz
 
-# -------------------------
-# Build artifacts
-# -------------------------
+
+# ------------------------------------------------------------
+# Kubernetes local configuration and secrets
+#
+# Deployment, Service, Prometheus and Grafana manifests remain
+# tracked. Only machine-specific kubeconfig files are ignored.
+# ------------------------------------------------------------
+*.kubeconfig
+
+kubeconfig
+kubeconfig.*
+
+
+# ------------------------------------------------------------
+# Local Kubernetes / Helm generated files
+# ------------------------------------------------------------
+*.tgz
+
+
+# ------------------------------------------------------------
+# Build and packaging artifacts
+# ------------------------------------------------------------
 build/
 dist/
 *.egg-info/
+.eggs/
 
-# -------------------------
-# Kubernetes (optional)
-# -------------------------
-*.kubeconfig
+
+# ------------------------------------------------------------
+# Operating system files
+# ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+
+# ------------------------------------------------------------
+# Temporary files
+# ------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*.orig
+
+
+# ------------------------------------------------------------
+# Local application runtime files
+# ------------------------------------------------------------
+*.pid
+*.sock
