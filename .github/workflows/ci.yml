@@ -182,6 +182,15 @@ jobs:
             --silent \
             --show-error \
             http://127.0.0.1:8000/metrics
+      
+      - name: Verify Prometheus endpoint
+        run: |
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            http://127.0.0.1:8000/prometheus \
+            | grep "heart_disease_predictions_total"
 
       - name: Capture container logs
         if: always()

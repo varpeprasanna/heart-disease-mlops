@@ -1,6 +1,29 @@
 from dataclasses import asdict, dataclass
 from threading import Lock
 
+from prometheus_client import Counter, Histogram
+
+PREDICTIONS_TOTAL = Counter(
+    "heart_disease_predictions_total",
+    "Total number of successful heart disease predictions.",
+)
+
+PREDICTIONS_BY_CLASS = Counter(
+    "heart_disease_predictions_by_class_total",
+    "Total number of predictions grouped by predicted class.",
+    ["prediction_class"],
+)
+
+PREDICTION_ERRORS_TOTAL = Counter(
+    "heart_disease_prediction_errors_total",
+    "Total number of prediction-processing errors.",
+)
+
+PREDICTION_LATENCY_SECONDS = Histogram(
+    "heart_disease_prediction_latency_seconds",
+    "Prediction-processing latency in seconds.",
+)
+
 
 @dataclass
 class MetricsSnapshot:
@@ -41,13 +64,22 @@ class PredictionMetrics:
 
         with self._lock:
             self._total_predictions += 1
-
             self._total_latency_ms += latency_ms
 
             if prediction == 0:
                 self._prediction_class_0 += 1
             else:
                 self._prediction_class_1 += 1
+
+        PREDICTIONS_TOTAL.inc()
+
+        PREDICTIONS_BY_CLASS.labels(
+            prediction_class=str(prediction)
+        ).inc()
+
+        PREDICTION_LATENCY_SECONDS.observe(
+            latency_ms / 1000
+        )
 
     def record_error(self) -> None:
         """
@@ -57,9 +89,11 @@ class PredictionMetrics:
         with self._lock:
             self._prediction_errors += 1
 
+        PREDICTION_ERRORS_TOTAL.inc()
+
     def snapshot(self) -> dict[str, int | float]:
         """
-        Return the current metrics snapshot.
+        Return the current JSON metrics snapshot.
         """
 
         with self._lock:
@@ -72,18 +106,10 @@ class PredictionMetrics:
                 )
 
             snapshot = MetricsSnapshot(
-                total_predictions=(
-                    self._total_predictions
-                ),
-                prediction_class_0=(
-                    self._prediction_class_0
-                ),
-                prediction_class_1=(
-                    self._prediction_class_1
-                ),
-                prediction_errors=(
-                    self._prediction_errors
-                ),
+                total_predictions=self._total_predictions,
+                prediction_class_0=self._prediction_class_0,
+                prediction_class_1=self._prediction_class_1,
+                prediction_errors=self._prediction_errors,
                 average_prediction_latency_ms=round(
                     average_latency,
                     3,

@@ -6,7 +6,8 @@ from typing import Any
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from src.api.schemas import (
     HealthResponse,
@@ -121,6 +122,19 @@ def get_metrics() -> dict[str, Any]:
         **prediction_metrics.snapshot(),
     }
 
+@app.get(
+    "/prometheus",
+    tags=["Monitoring"],
+)
+def get_prometheus_metrics() -> Response:
+    """
+    Expose Prometheus-compatible application metrics.
+    """
+
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+    )
 
 @app.post(
     "/predict",

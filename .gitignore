@@ -35,3 +35,57 @@ reports/experiment_artifacts/
 # OS files
 .DS_Store
 Thumbs.db
+
+# -------------------------
+# Model Artifacts
+# -------------------------
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.pt
+*.pth
+
+# -------------------------
+# Data
+# -------------------------
+data/raw/
+data/interim/
+data/processed/
+*.csv
+!requirements*.csv
+
+# -------------------------
+# Docker
+# -------------------------
+*.tar
+*.tar.gz
+
+# -------------------------
+# Logs
+# -------------------------
+logs/
+*.log
+
+# -------------------------
+# Ruff / MyPy / Type checking
+# -------------------------
+.ruff_cache/
+.mypy_cache/
+
+# -------------------------
+# Python caches
+# -------------------------
+.cache/
+
+# -------------------------
+# Build artifacts
+# -------------------------
+build/
+dist/
+*.egg-info/
+
+# -------------------------
+# Kubernetes (optional)
+# -------------------------
+*.kubeconfig

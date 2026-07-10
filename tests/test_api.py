@@ -228,3 +228,69 @@ def test_prediction_updates_metrics(
     )
 
     assert after_count == before_count + 1
+
+def test_prometheus_endpoint(
+    client: TestClient,
+) -> None:
+    """
+    Prometheus endpoint should expose text metrics.
+    """
+
+    response = client.get("/prometheus")
+
+    assert response.status_code == 200
+
+    assert (
+        "text/plain"
+        in response.headers["content-type"]
+    )
+
+    body = response.text
+
+    assert (
+        "heart_disease_predictions_total"
+        in body
+    )
+
+    assert (
+        "heart_disease_prediction_errors_total"
+        in body
+    )
+
+    assert (
+        "heart_disease_prediction_latency_seconds"
+        in body
+    )
+
+
+def test_prediction_updates_prometheus_metrics(
+    client: TestClient,
+) -> None:
+    """
+    Successful predictions should update Prometheus metrics.
+    """
+
+    before_response = client.get("/prometheus")
+
+    assert before_response.status_code == 200
+
+    prediction_response = client.post(
+        "/predict",
+        json=VALID_PATIENT,
+    )
+
+    assert prediction_response.status_code == 200
+
+    after_response = client.get("/prometheus")
+
+    assert after_response.status_code == 200
+
+    assert (
+        "heart_disease_predictions_total"
+        in after_response.text
+    )
+
+    assert (
+        'heart_disease_predictions_by_class_total{'
+        in after_response.text
+    )
